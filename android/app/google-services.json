@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "495699335523",
+    "project_id": "carzone-501fa",
+    "storage_bucket": "carzone-501fa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:495699335523:android:ec68f9d798c8b646501b56",
+        "android_client_info": {
+          "package_name": "com.example.carzone"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "495699335523-q9au8087d2p8d1thfv649r3oig41gipn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.carzone",
+            "certificate_hash": "27c28646deaccc7f413da426bbdeadb3c3ba9b70"
+          }
+        },
+        {
+          "client_id": "495699335523-i0gv715es5f806id8h94cl050op6fiq8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmI-H4LedfXHTw368IMGF09PdMInMPojI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "495699335523-i0gv715es5f806id8h94cl050op6fiq8.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "495699335523-7cpj8ojsuopu8nqaoqtbprt7cp9v71qm.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.carzone"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
