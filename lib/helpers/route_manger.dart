@@ -1,6 +1,7 @@
 
 import 'package:carzone/core/view/screens/home_screen.dart';
 import 'package:carzone/core/view/screens/login_screen.dart';
+import 'package:carzone/core/view/screens/profile_screen.dart';
 import 'package:carzone/core/view/screens/register_screen.dart';
 import 'package:carzone/core/view/screens/splash_screen.dart';
 import 'package:flutter/cupertino.dart';
@@ -16,6 +17,7 @@ class RouteManager{
       case '/splash':return MaterialPageRoute(builder: (ctx)=>SplashScreen());
       case '/login':return MaterialPageRoute(builder: (ctx)=>LoginScreen());
       case '/register':return MaterialPageRoute(builder: (ctx)=>RegisterScreen());
+      case '/profile':return MaterialPageRoute(builder: (ctx)=>ProfileScreen());
       default:return MaterialPageRoute(builder: (ctx)=>Scaffold());
     }
   }

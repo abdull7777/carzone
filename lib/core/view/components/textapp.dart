@@ -27,7 +27,7 @@ class TextApp extends StatelessWidget{
               children: [
                 InkWell(
                   onTap: () {
-                    Navigator.pushReplacementNamed(context, '/register');
+                    Navigator.pushReplacementNamed(context, '/login');
                   },
                     child: Text(subtitle2!,style: TextStyle(color: AppColors.primary,fontSize: 16.sp,fontWeight: FontWeight.bold),)),
                 Text(subtitle!,style: TextStyle(color: AppColors.primary,fontSize: 16.sp,),),

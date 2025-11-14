@@ -16,7 +16,8 @@ class HttpManager {
     return _instance!;
   }
 
-  Future<Response>getRequest({required String url})async{
+  Future<Response>getRequest({required String url,Map<String, dynamic>?headers})async{
+    _apiCinnection.options.headers = headers;
     return await  _apiCinnection.get(url);
   }
 

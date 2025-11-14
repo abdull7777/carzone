@@ -1,19 +1,20 @@
 import 'package:carzone/core/theme/app_assets.dart';
 import 'package:carzone/core/theme/app_colors.dart';
+import 'package:carzone/core/view/screens/search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:flutter_bloc/flutter_bloc.dart'; // استيراد Bloc
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 
-import '../../model/product.dart';
-import '../../repositories/products_repo/api_products.dart'; // استيراد ApiProducts
-import '../../viewmodel/productsvm/products_cubit.dart'; // استيراد Cubit
-import '../../viewmodel/productsvm/products_state.dart'; // استيراد حالات Cubit
-import '../components/horizontal_car_list.dart';
-import '../components/search_filter_bar.dart';
-import '../components/section_header.dart';
-import 'details_screen.dart';
+import '../../../../core/model/product.dart';
+import '../../../../core/viewmodel/productsvm/products_cubit.dart'; // استيراد Cubit
+import '../../../../core/viewmodel/productsvm/products_state.dart'; // استيراد حالات Cubit
+import '../components/horizontal_car_list.dart'; // افترض وجودها
+import '../components/search_filter_bar.dart'; // استيراد SearchFilterBar
+import '../components/section_header.dart'; // افترض وجودها
+import 'details_screen.dart'; // افترض وجودها
+ // **إضافة استيراد شاشة البحث للانتقال إليها**
 
 
 class HomeScreen extends StatefulWidget {
@@ -25,16 +26,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
 
-  // تم حذف القائمة الوهمية _carsData
-
   @override
   void initState() {
     super.initState();
     // جلب المنتجات عند بدء تشغيل الشاشة
-    // يجب التأكد من توفير ProductsCubit في أعلى الشجرة
+    // يتم استدعاء loadInitialProducts لجلب القائمة الكاملة وتخزينها
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // إطلاق عملية جلب البيانات عند إنشاء الـ Widget
-      context.read<ProductsCubit>().loadProducts(ApiProducts());
+      // **الآن الكيوبت يطلب ProductsRepo في الباني**
+      context.read<ProductsCubit>().loadInitialProducts();
     });
   }
 
@@ -47,8 +46,19 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // دالة لمعالجة النقر على شريط البحث
+  void _onSearchTapped() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const SearchScreen(),
+      ),
+    );
+  }
+
+
   // دالة مساعدة لعرض المحتوى الذي يعتمد على البيانات المحملة
   Widget _buildContent(List<ProductModel> productModel) {
+    // نستخدم القائمة الكاملة productModel هنا لتقسيمها إلى أقسام ثابتة
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -75,7 +85,8 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         ),
         HorizontalCarList(
-          cars: productModel.where((p) => p.carStatus == 'جديد').toList(),
+          // نستخدم قائمة المنتجات الكاملة المحملة
+          cars: productModel.where((p) => p.carStatus.toLowerCase() == 'جديد').toList(), // مقارنة الحالة بشكل آمن
           onCarTap: _navigateToDetails, // تمرير الدالة للـ HorizontalCarList
         ),
 
@@ -89,7 +100,8 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         ),
         HorizontalCarList(
-          cars: productModel.where((p) => p.carStatus != 'جديد').toList(),
+          // نستخدم قائمة المنتجات الكاملة المحملة
+          cars: productModel.where((p) => p.carStatus.toLowerCase() != 'جديد').toList(), // مقارنة الحالة بشكل آمن
           onCarTap: _navigateToDetails, // تمرير الدالة للـ HorizontalCarList
         ),
 
@@ -173,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             style: TextStyle(fontSize: 24.sp ,fontWeight: FontWeight.bold,),
                           ),
                           Text(
-                            'المنصورة', // هذه القيمة ثابتة حالياً، يمكنك ربطها بـ Shared Preferences أو User Location لاحقاً
+                            'المنصورة', // هذه القيمة ثابتة حالياً
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
@@ -188,12 +200,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            // شريط البحث والفلترة (تم وضعه خارج Container العنوان لضبط المساحات)
+            // شريط البحث والفلترة (يؤدي النقر عليه إلى شاشة البحث)
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-              child: SearchFilterBar(
-                onSearchSubmitted: (ctx){},
-                onSearchChanged: (query) {},
+              child: GestureDetector(
+                onTap: _onSearchTapped, // عند النقر على الشريط بالكامل
+                child: AbsorbPointer( // منع التفاعل مع حقل النص داخله
+                  child: SearchFilterBar(
+                    onSearchSubmitted: (ctx){},
+                    onSearchChanged: (query) {},
+                    // دالة الفلترة يجب أن تؤدي أيضاً إلى شاشة البحث
+                    onFilterPressed: _onSearchTapped,
+                  ),
+                ),
               ),
             ),
 
@@ -202,6 +221,11 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
               child: BlocBuilder<ProductsCubit, ProductsState>(
                 builder: (context, state) {
+                  // نستخدم allProducts لتقسيم القوائم الثابتة في الشاشة الرئيسية
+                  final List<ProductModel> products = (state is ProductsLoaded)
+                      ? state.allProducts
+                      : [];
+
                   if (state is ProductsLoading) {
                     // حالة التحميل
                     return Padding(
@@ -212,7 +236,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   } else if (state is ProductsLoaded) {
                     // حالة تحميل البيانات بنجاح: عرض القوائم
-                    return _buildContent(state.items);
+                    if (products.isEmpty) {
+                      return Padding(
+                        padding: EdgeInsets.symmetric(vertical: 100.h, horizontal: 20.w),
+                        child: Center(
+                          child: Text(
+                            'لا توجد منتجات حاليًا لعرضها.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: AppColors.textColor, fontSize: 18.sp),
+                          ),
+                        ),
+                      );
+                    }
+                    return _buildContent(products);
                   } else if (state is ProductsError) {
                     print(state.message);
                     // حالة الخطأ: عرض رسالة الخطأ
@@ -221,11 +257,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Center(
                           child: Text(
                             state.message,
-
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Colors.red, fontSize: 18.sp),
                           ),
-
                         ));
 
                   }

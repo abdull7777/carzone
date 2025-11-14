@@ -124,35 +124,35 @@ class _AddCarScreenState extends State<AddCarScreen> {
   }
 
   // دالة لفتح شاشة اختيار الموقع على الخريطة (جديد)
-  void _showMapScreen() async {
-    // 📍 الانتقال إلى شاشة الخريطة الحقيقية
-    final result = await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const MapSelectionScreen(), // استدعاء الشاشة الحقيقية
-      ),
-    );
-
-    // 📍 إذا تم إرجاع الإحداثيات من نوع LatLng
-    if (result != null && result is LatLng) {
-      setState(() {
-        _selectedLatitude = result.latitude;   // تحديث خط العرض
-        _selectedLongitude = result.longitude; // تحديث خط الطول
-
-        // عرض تأكيد للمستخدم
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'تم تحديد الموقع بنجاح.\n'
-                  'خط العرض: ${_selectedLatitude!.toStringAsFixed(4)}, '
-                  'خط الطول: ${_selectedLongitude!.toStringAsFixed(4)}',
-              textDirection: TextDirection.rtl,
-            ),
-            duration: const Duration(seconds: 3),
-          ),
-        );
-      });
-    }
-  }
+  // void _showMapScreen() async {
+  //   // 📍 الانتقال إلى شاشة الخريطة الحقيقية
+  //   final result = await Navigator.of(context).push(
+  //     MaterialPageRoute(
+  //       builder: (context) =>  MapSelectionScreen(), // استدعاء الشاشة الحقيقية
+  //     ),
+  //   );
+  //
+  //   // 📍 إذا تم إرجاع الإحداثيات من نوع LatLng
+  //   if (result != null && result is LatLng) {
+  //     setState(() {
+  //       _selectedLatitude = result.latitude;   // تحديث خط العرض
+  //       _selectedLongitude = result.longitude; // تحديث خط الطول
+  //
+  //       // عرض تأكيد للمستخدم
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text(
+  //             'تم تحديد الموقع بنجاح.\n'
+  //                 'خط العرض: ${_selectedLatitude!.toStringAsFixed(4)}, '
+  //                 'خط الطول: ${_selectedLongitude!.toStringAsFixed(4)}',
+  //             textDirection: TextDirection.rtl,
+  //           ),
+  //           duration: const Duration(seconds: 3),
+  //         ),
+  //       );
+  //     });
+  //   }
+  // }
 
 
   // دالة النشر الفعلية باستخدام Cubit
@@ -379,12 +379,12 @@ class _AddCarScreenState extends State<AddCarScreen> {
                       SizedBox(height: 10.h),
 
                       // 📍 زر تحديد الموقع على الخريطة (تم تحديث onPressed)
-                      CustomOutlinedButton(
-                        text: 'الموقع على الخريطة',
-                        textColor: AppColors.mainColor,
-                        onPressed: isLoading ? null : _showMapScreen, // استدعاء الدالة الجديدة
-                        padding: EdgeInsets.symmetric(vertical: 14.h),
-                      ),
+                      // CustomOutlinedButton(
+                      //   text: 'الموقع على الخريطة',
+                      //   textColor: AppColors.mainColor,
+                      //   onPressed: isLoading ? null : _showMapScreen, // استدعاء الدالة الجديدة
+                      //   padding: EdgeInsets.symmetric(vertical: 14.h),
+                      // ),
 
                       // 📍 حالة تحديد الموقع (جديد)
                       _buildLocationStatus(),
@@ -546,3 +546,4 @@ class _AddCarScreenState extends State<AddCarScreen> {
     );
   }
 }
+

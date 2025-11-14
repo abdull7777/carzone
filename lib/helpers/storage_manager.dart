@@ -41,12 +41,9 @@ class StorageHelper {
   // المفاتيح الثابتة لتجنب الأخطاء الإملائية
   static const String _KEY_ACCESS_TOKEN = "accessToken";
   static const String _KEY_REFRESH_TOKEN = "refreshToken";
-  static const String _KEY_USERNAME = "username";
-  static const String _KEY_GENDER = "gender";
+  static const String _KEY_USERNAME = "name";
   static const String _KEY_EMAIL = "email";
   static const String _KEY_ID = "id";
-  static const String _KEY_FIRST_NAME = "firstName";
-  static const String _KEY_LAST_NAME = "lastName";
   static const String _KEY_IMAGE = "image";
 
   /// 1. حفظ جميع بيانات المستخدم ورموز الوصول
@@ -57,11 +54,8 @@ class StorageHelper {
 
     // حفظ بيانات الملف الشخصي
     await _box.write(_KEY_USERNAME, data[_KEY_USERNAME]);
-    await _box.write(_KEY_GENDER, data[_KEY_GENDER]);
     await _box.write(_KEY_EMAIL, data[_KEY_EMAIL]);
     await _box.write(_KEY_ID, data[_KEY_ID]);
-    await _box.write(_KEY_FIRST_NAME, data[_KEY_FIRST_NAME]);
-    await _box.write(_KEY_LAST_NAME, data[_KEY_LAST_NAME]);
     await _box.write(_KEY_IMAGE, data[_KEY_IMAGE]);
   }
 
@@ -79,11 +73,8 @@ class StorageHelper {
     await remove(_KEY_ACCESS_TOKEN);
     await remove(_KEY_REFRESH_TOKEN);
     await remove(_KEY_USERNAME);
-    await remove(_KEY_GENDER);
     await remove(_KEY_EMAIL);
     await remove(_KEY_ID);
-    await remove(_KEY_FIRST_NAME);
-    await remove(_KEY_LAST_NAME);
     await remove(_KEY_IMAGE);
   }
 }

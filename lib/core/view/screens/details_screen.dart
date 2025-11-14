@@ -64,7 +64,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
             Stack(
               children: [
 
-                Image.asset( // ملاحظة: قد تحتاج لاستخدام Image.network إذا كانت الصور URLs حقيقية
+                Image.network( // ملاحظة: قد تحتاج لاستخدام Image.network إذا كانت الصور URLs حقيقية
                   mainImage,
                   width: double.infinity,
                   height: 289.h,

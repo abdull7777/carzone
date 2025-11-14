@@ -1,85 +1,85 @@
-// /*
+// // /*
+// //
+// //
+// // import 'dart:async';
+// //
+// // import 'package:flutter/material.dart';
+// // import 'package:geolocator/geolocator.dart';
+// // import 'package:google_maps_flutter/google_maps_flutter.dart';
+// // import 'package:permission_handler/permission_handler.dart';
+// // class MapScreen extends StatefulWidget {
+// //   const MapScreen ({super.key});
+// //
+// //   @override
+// //   State<MapScreen> createState() => _MapScreenState();
+// // }
+// //
+// // class _MapScreenState extends State<MapScreen> {
+// //  Completer<GoogleMapController>mapController=Completer();
+// //  Set<Marker>mapMarkers={};
+// //   CameraPosition defultlocation=CameraPosition(
+// //     zoom: 18,
+// //       target: LatLng(15.2873644, 44.2281298));
+// //   @override
+// //   Widget build(BuildContext context) {
+// //     return Scaffold(
+// //       body: Stack(
+// //         children: [
+// //           GoogleMap(
+// //             onMapCreated: (controller){
+// //               mapController.complete(controller);
+// //             },
+// //             markers:mapMarkers,
+// //             mapType: MapType.normal,
+// //               initialCameraPosition: defultlocation),
+// //           InkWell(
+// //             onTap: (){
+// //               getLocation();
+// //             },
+// //             child: Container(
+// //               width: 80,
+// //               height: 50,
+// //
+// //             ),
+// //           )
+// //         ],
+// //       ) ,
+// //     );
+// //
+// //
+// //
+// //   }
+// //
+// //
+// //
+// //
+// //
+// //   getLocation(){
+// //   checkLocationPermission();
+// //   }
+// //
+// //   checkLocationPermission()async{
+// //    PermissionStatus locationStatus=await Permission.location.request();
+// //    if(locationStatus.isGranted){
+// //      Position myLocation=await Geolocator.getCurrentPosition();
+// //      LatLng myLocationLatLng=  LatLng(myLocation.latitude,myLocation.longitude);
+// //      mapController.future.then((x){
+// //        x.animateCamera(CameraUpdate.newCameraPosition(
+// //            CameraPosition(target:myLocationLatLng ,zoom: 16),
+// //        ),
+// //        );
+// //        Marker myLocationMarker=Marker(markerId: MarkerId('myLocation'),position:myLocationLatLng );
+// //        mapMarkers.add(myLocationMarker);
+// //        setState(() {
+// //
+// //        });
+// //      });
+// //    }
+// //   }
+// //
+// // }
+// // */
 //
-//
-// import 'dart:async';
-//
-// import 'package:flutter/material.dart';
-// import 'package:geolocator/geolocator.dart';
-// import 'package:google_maps_flutter/google_maps_flutter.dart';
-// import 'package:permission_handler/permission_handler.dart';
-// class MapScreen extends StatefulWidget {
-//   const MapScreen ({super.key});
-//
-//   @override
-//   State<MapScreen> createState() => _MapScreenState();
-// }
-//
-// class _MapScreenState extends State<MapScreen> {
-//  Completer<GoogleMapController>mapController=Completer();
-//  Set<Marker>mapMarkers={};
-//   CameraPosition defultlocation=CameraPosition(
-//     zoom: 18,
-//       target: LatLng(15.2873644, 44.2281298));
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       body: Stack(
-//         children: [
-//           GoogleMap(
-//             onMapCreated: (controller){
-//               mapController.complete(controller);
-//             },
-//             markers:mapMarkers,
-//             mapType: MapType.normal,
-//               initialCameraPosition: defultlocation),
-//           InkWell(
-//             onTap: (){
-//               getLocation();
-//             },
-//             child: Container(
-//               width: 80,
-//               height: 50,
-//
-//             ),
-//           )
-//         ],
-//       ) ,
-//     );
-//
-//
-//
-//   }
-//
-//
-//
-//
-//
-//   getLocation(){
-//   checkLocationPermission();
-//   }
-//
-//   checkLocationPermission()async{
-//    PermissionStatus locationStatus=await Permission.location.request();
-//    if(locationStatus.isGranted){
-//      Position myLocation=await Geolocator.getCurrentPosition();
-//      LatLng myLocationLatLng=  LatLng(myLocation.latitude,myLocation.longitude);
-//      mapController.future.then((x){
-//        x.animateCamera(CameraUpdate.newCameraPosition(
-//            CameraPosition(target:myLocationLatLng ,zoom: 16),
-//        ),
-//        );
-//        Marker myLocationMarker=Marker(markerId: MarkerId('myLocation'),position:myLocationLatLng );
-//        mapMarkers.add(myLocationMarker);
-//        setState(() {
-//
-//        });
-//      });
-//    }
-//   }
-//
-// }
-// */
-
 import 'package:carzone/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

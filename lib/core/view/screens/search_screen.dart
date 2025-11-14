@@ -1,160 +1,150 @@
-// import 'package:carzone/core/theme/app_colors.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter_screenutil/flutter_screenutil.dart';
-//
-// import '../../model/car.dart';
-// import '../components/cars_grid_view.dart';
-// import '../components/filter_bottom_sheet.dart';
-// import '../components/search_filter_bar.dart';
-//
-//
-// class SearchScreen extends StatefulWidget {
-//   const SearchScreen({super.key});
-//
-//   @override
-//   State<SearchScreen> createState() => _SearchScreenState();
-// }
-//
-// class _SearchScreenState extends State<SearchScreen> {
-//   final TextEditingController _searchController = TextEditingController();
-//   Map<String, dynamic> _currentFilters = {};
-//
-//   final List<Car> _allCars = [
-//     // نفس بيانات السيارات الوهمية
-//     Car(imageUrl: 'https://cdn.bmw.tech/car/M4.jpg', title: 'سيارة بي ام دبليو جديد', price: '10,000 دولار', location: 'المنصورة', car_status: 'جديد', statusColor: Colors.green[600]),
-//     Car(imageUrl: 'https://cdn.bmw.tech/car/M4-front.jpg', title: 'سيارة مرسيدس C-Class', price: '15,000 دولار', location: 'القاهرة', car_status: 'مستعملة', statusColor: Colors.orange[600]),
-//     Car(imageUrl: 'https://cdn.bmw.tech/car/M4-side.jpg', title: 'تويوتا كامري 2023', price: '12,000 دولار', location: 'الإسكندرية', car_status: 'جديد', statusColor: Colors.green[600]),
-//     Car(imageUrl: 'https://cdn.bmw.tech/car/M4.jpg', title: 'هوندا سيفيك', price: '8,000 دولار', location: 'الجيزة', car_status: 'مخفضة', statusColor: Colors.red[600]),
-//     Car(imageUrl: 'https://cdn.bmw.tech/car/M4-front.jpg', title: 'فورد موستانج', price: '20,000 دولار', location: 'طنطا', car_status: 'جديد', statusColor: Colors.green[600]),
-//   ];
-//
-//   List<Car> _filteredCars = [];
-//
-//   @override
-//   void initState() {
-//     super.initState();
-//     _filteredCars = _allCars;
-//   }
-//
-//   @override
-//   void dispose() {
-//     _searchController.dispose();
-//     super.dispose();
-//   }
-//
-//   void _applySearchAndFilters() {
-//     setState(() {
-//       List<Car> tempCars = _allCars;
-//
-//       // تطبيق البحث النصي
-//       if (_searchController.text.isNotEmpty) {
-//         final queryLower = _searchController.text.toLowerCase();
-//         tempCars = tempCars.where((car) {
-//           final titleLower = car.title!.toLowerCase();
-//           return titleLower.contains(queryLower);
-//         }).toList();
-//       }
-//
-//       // تطبيق الفلاتر
-//       final brands = _currentFilters['brands'] as List<String>?;
-//       if (brands != null && brands.isNotEmpty) {
-//         tempCars = tempCars.where((car) {
-//           return brands.any((brand) => car.title!.toLowerCase().contains(brand.toLowerCase()));
-//         }).toList();
-//       }
-//
-//       final models = _currentFilters['models'] as List<String>?;
-//       if (models != null && models.isNotEmpty) {
-//         tempCars = tempCars.where((car) {
-//           return models.any((model) => car.title!.toLowerCase().contains(model.toLowerCase()));
-//         }).toList();
-//       }
-//
-//       final fuelType = _currentFilters['fuelType'] as String?;
-//       if (fuelType != null) {
-//         // ستحتاج لخاصية `fuelType` في نموذج `Car`
-//         return;
-//       }
-//
-//       final double? minPrice = _currentFilters['minPrice'];
-//       final double? maxPrice = _currentFilters['maxPrice'];
-//       if (minPrice != null || maxPrice != null) {
-//         tempCars = tempCars.where((car) {
-//           final carPriceText = car.price!.replaceAll(RegExp(r'[^0-9.]'), '');
-//           final carPrice = double.tryParse(carPriceText);
-//           if (carPrice == null) return false;
-//           bool passesMin = minPrice == null || carPrice >= minPrice;
-//           bool passesMax = maxPrice == null || carPrice <= maxPrice;
-//           return passesMin && passesMax;
-//         }).toList();
-//       }
-//
-//       final city = _currentFilters['city'] as String?;
-//       if (city != null) {
-//         tempCars = tempCars.where((car) {
-//           return car.location!.toLowerCase() == city.toLowerCase();
-//         }).toList();
-//       }
-//
-//       _filteredCars = tempCars;
-//     });
-//   }
-//
-//   void _showFilterBottomSheet() {
-//     showModalBottomSheet(
-//       context: context,
-//       isScrollControlled: true,
-//       builder: (context) {
-//         return FilterBottomSheet(
-//           onApplyFilters: (filters) {
-//             setState(() {
-//               _currentFilters = filters;
-//             });
-//             _applySearchAndFilters();
-//           },
-//           initialFilters: _currentFilters,
-//         );
-//       },
-//     );
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: AppColors.primary,
-//       appBar: AppBar(
-//         backgroundColor: AppColors.primary,
-//         elevation: 0,
-//         leading: IconButton(
-//           icon: Icon(Icons.arrow_back,  size: 24.sp),
-//           onPressed: () {
-//             // Navigator.of(context).pop();
-//           },
-//         ),
-//       ),
-//       body: Column(
-//         children: [
-//           // استخدام مكون شريط البحث والفلترة
-//           SearchFilterBar(
-//             searchController: _searchController,
-//             onSearchSubmitted: (ctx){
-//               _applySearchAndFilters();
-//             },
-//             onFilterPressed: _showFilterBottomSheet,
-//             onSearchChanged: (query) {
-//               // يمكن تطبيق البحث مباشرة أثناء الكتابة
-//               // _applySearchAndFilters();
-//             },
-//           ),
-//           Expanded(
-//             // استخدام مكون عرض الشبكة للسيارات
-//             child: CarsGridView(
-//               cars: _filteredCars,
-//               emptyMessage: 'لا توجد سيارات مطابقة لمعايير البحث أو الفلترة.',
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/model/product.dart';
+import '../../../../core/viewmodel/productsvm/products_cubit.dart';
+import '../../../../core/viewmodel/productsvm/products_state.dart';
+import '../components/cars_grid_view.dart';
+import '../components/filter_bottom_sheet.dart';
+import '../components/search_filter_bar.dart';
+
+
+class SearchScreen extends StatefulWidget {
+  const SearchScreen({super.key});
+
+  @override
+  State<SearchScreen> createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends State<SearchScreen> {
+  // استخدام TextEditingController للتحكم في حقل البحث
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final cubit = context.read<ProductsCubit>();
+
+    // تهيئة حقل البحث بنص البحث الحالي المخزن في حالة الكيوبت
+    if (cubit.state is ProductsLoaded) {
+      _searchController.text = (cubit.state as ProductsLoaded).currentSearchQuery;
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  // دالة لتطبيق البحث مباشرة (تُستخدم عند النقر على Enter أو تغير النص)
+  void _applySearch(String query) {
+    // استدعاء دالة الفلترة المحلية في الكيوبت
+    context.read<ProductsCubit>().applySearchAndFilters(searchQuery: query);
+  }
+
+  // دالة لعرض ورقة الفلترة السفلية
+  void _showFilterBottomSheet(BuildContext context) {
+    final cubit = context.read<ProductsCubit>();
+    final currentFilters = (cubit.state is ProductsLoaded)
+        ? (cubit.state as ProductsLoaded).currentFilters
+        : <String, dynamic>{};
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) {
+        // نستخدم المكون الذي أنشأته FilterBottomSheet
+        return FilterBottomSheet(
+          // عند تطبيق الفلاتر من ورقة العمل، نستدعي دالة applySearchAndFilters
+          onApplyFilters: (filters) {
+            // نمرر الفلاتر الجديدة، وندع دالة applySearchAndFilters تستخدم نص البحث الحالي
+            cubit.applySearchAndFilters(filters: filters);
+          },
+          initialFilters: currentFilters,
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.primary,
+      appBar: AppBar(
+        backgroundColor: AppColors.primary,
+        elevation: 0,
+        title: Text(
+          'البحث والفلترة',
+          style: TextStyle(
+            color: AppColors.textColor,
+            fontSize: 20.sp,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios, size: 24.sp, color: AppColors.textColor),
+          onPressed: () {
+            // عند الخروج من شاشة البحث، نقوم بمسح معايير البحث والفلترة
+            context.read<ProductsCubit>().applySearchAndFilters(
+              searchQuery: '',
+              filters: {},
+            );
+            Navigator.of(context).pop();
+          },
+        ),
+      ),
+      body: Column(
+        children: [
+          // شريط البحث والفلترة
+          SearchFilterBar(
+            searchController: _searchController,
+            onSearchSubmitted: _applySearch, // تطبيق البحث عند الضغط على Enter
+            onSearchChanged: _applySearch,   // تطبيق البحث أثناء الكتابة (بحث فوري)
+            onFilterPressed: () => _showFilterBottomSheet(context),
+          ),
+
+          // عرض النتائج باستخدام BlocBuilder
+          Expanded(
+            child: BlocBuilder<ProductsCubit, ProductsState>(
+              builder: (context, state) {
+                if (state is ProductsLoading) {
+                  // يجب أن لا يحدث هذا إلا إذا لم يتم تحميل البيانات الأولية بعد
+                  return Center(
+                    child: CircularProgressIndicator(color: AppColors.mainColor),
+                  );
+                } else if (state is ProductsLoaded) {
+                  // نستخدم displayedProducts التي تم تصفيتها محلياً
+                  final List<ProductModel> displayedCars = state.displayedProducts;
+
+                  return CarsGridView(
+                    cars: displayedCars,
+                    emptyMessage: 'لا توجد سيارات مطابقة لمعايير البحث أو الفلترة. (${displayedCars.length} نتائج)',
+                  );
+                } else if (state is ProductsError) {
+                  return Center(
+                    child: Text(
+                      'حدث خطأ: ${state.message}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.red, fontSize: 18.sp),
+                    ),
+                  );
+                }
+
+                // حالة أولية أو غير محملة
+                return Center(
+                  child: Text(
+                    'قم بالبحث أو تطبيق الفلاتر لعرض النتائج.',
+                    style: TextStyle(fontSize: 16.sp, color: Colors.grey),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

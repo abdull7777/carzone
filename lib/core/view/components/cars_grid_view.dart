@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 
-import '../../model/car.dart';
-import '../../model/product.dart';
+import '../../../../core/model/product.dart'; // تأكد من الاستيراد الصحيح لـ ProductModel
 import 'car_card.dart'; // للانتقال لصفحة التفاصيل
 
 class CarsGridView extends StatelessWidget {
@@ -42,17 +41,13 @@ class CarsGridView extends StatelessWidget {
         return GestureDetector(
           onTap: () {
             // عند النقر على بطاقة السيارة، انتقل لصفحة التفاصيل
-            // Navigator.of(context).push(
-            //   MaterialPageRoute(
-            //     builder: (context) => DetailsScreen(carId: car.title), // مرر معرف السيارة الحقيقي
-            //   ),
-            // );
+
           },
           child: CarCard(
             imageUrl: car.mainImageUrl,
             title: car.title,
             price: car.price,
-            location: car.province,
+            location: car.province, // استخدام اسم المحافظة (province.name)
             status: car.carStatus,
             fuelType: car.fuelType,
           ),
