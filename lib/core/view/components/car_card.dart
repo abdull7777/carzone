@@ -41,7 +41,7 @@ class CarCard extends StatelessWidget {
         children: [
           Stack(
             children: [
-              Image.asset(
+              Image.network(
                   imageUrl,
                 height: 158.h, // ارتفاع ثابت للصورة
                 width: 212.w,

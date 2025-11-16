@@ -1,4 +1,5 @@
 
+import 'package:carzone/core/view/screens/add_car_screen.dart';
 import 'package:carzone/core/view/screens/home_screen.dart';
 import 'package:carzone/core/view/screens/login_screen.dart';
 import 'package:carzone/core/view/screens/profile_screen.dart';
@@ -18,6 +19,7 @@ class RouteManager{
       case '/login':return MaterialPageRoute(builder: (ctx)=>LoginScreen());
       case '/register':return MaterialPageRoute(builder: (ctx)=>RegisterScreen());
       case '/profile':return MaterialPageRoute(builder: (ctx)=>ProfileScreen());
+      case '/addcar':return MaterialPageRoute(builder: (ctx)=>AddCarScreen());
       default:return MaterialPageRoute(builder: (ctx)=>Scaffold());
     }
   }

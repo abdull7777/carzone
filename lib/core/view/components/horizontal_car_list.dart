@@ -23,7 +23,7 @@ class HorizontalCarList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 240.h,
+      height: 253.h,
       width: double.infinity,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,

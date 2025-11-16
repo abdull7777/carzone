@@ -4,7 +4,7 @@ import 'package:carzone/core/viewmodel/addcarvm/addcar_cubit.dart';
 import 'package:carzone/core/viewmodel/productsvm/products_cubit.dart';
 import 'package:carzone/core/viewmodel/profilvm/profile_cubit.dart';
 import 'package:carzone/helpers/notifications_manager.dart';
-import 'package:easy_localization/easy_localization.dart';
+// import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -30,12 +30,14 @@ void main()async{
   );
   // FirebaseMessaging.onBackgroundMessage(handleMessages);
   // NotificationsManager.getInstance.setupFirebaseMessaging();
-  await EasyLocalization.ensureInitialized();
-  runApp( EasyLocalization(child: MyApp(),
-      supportedLocales: [Locale('en'),Locale('er')],
-      path:"assets/translations",
-      fallbackLocale: Locale('er'),
-  ));
+  // await EasyLocalization.ensureInitialized();
+  runApp( MyApp(),
+      // EasyLocalization(child: MyApp(),
+      // // supportedLocales: [Locale('en'),Locale('er')],
+      // // path:"assets/translations",
+      // // fallbackLocale: Locale('er'),
+  // )
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -52,17 +54,17 @@ class MyApp extends StatelessWidget {
             providers: [
               BlocProvider(create: (ctx)=>AuthCubit()),
               BlocProvider(create: (ctx)=>ProductsCubit(ApiProducts())),
-              BlocProvider(create: (ctx)=>AddCarCubit()),
+              BlocProvider(create: (ctx)=>AddCarCubit(ApiProducts())),
               BlocProvider(create: (ctx)=>ProfileCubit(ProfileRepositoryImpl())),
             ],
             child:MaterialApp(
                 debugShowCheckedModeBanner: false,
-                localizationsDelegates: context.localizationDelegates,
-                supportedLocales: context.supportedLocales,
-                locale:  context.locale,
-                // initialRoute: '/profile',
-                // onGenerateRoute: RouteManager.generatRoutes,
-                home:AddCarScreen()
+                // localizationsDelegates: context.localizationDelegates,
+                // supportedLocales: context.supportedLocales,
+                // locale:  context.locale,
+                initialRoute: '/splash',
+                onGenerateRoute: RouteManager.generatRoutes,
+                // home:AddCarScreen()
               // ProductsListScreen(title: 'سيارات قريبة منك',
               //   initialCars: [
               //     // بيانات سيارات وهمية لتجربة الشاشة

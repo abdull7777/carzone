@@ -32,7 +32,7 @@ class LoginScreen extends StatelessWidget {
         if (state is Authenticated) {
           // التنقل إلى الشاشة الرئيسية (Home Screen)
           // يفضل استخدام أسماء المسارات من RouteNames إذا كانت مُعرّفة
-          Navigator.of(context).pushReplacementNamed('/profile');
+          Navigator.of(context).pushReplacementNamed('/home');
         }
 
         // يمكن إضافة منطق آخر هنا، مثل:
