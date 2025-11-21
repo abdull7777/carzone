@@ -1,23 +1,22 @@
+//
 // import 'package:carzone/core/theme/app_colors.dart';
 // import 'package:carzone/helpers/route_manger.dart';
 // import 'package:flutter/material.dart';
 // import 'package:flutter_screenutil/flutter_screenutil.dart';
 // import 'package:flutter_bloc/flutter_bloc.dart';
-// import 'package:google_maps_flutter/google_maps_flutter.dart'; // 📍 استيراد مكتبة جوجل ماب
+// import 'package:google_maps_flutter/google_maps_flutter.dart';
 //
 // import '../../viewmodel/addcarvm/addcar_cubit.dart';
 // import '../../viewmodel/addcarvm/addcar_state.dart';
 // import '../../viewmodel/authvm/auth_state.dart';
+// import '../../model/provinces.dart'; // 🚀 يجب التأكد من هذا المسار
 // import '../components/choice_chip_group.dart';
 // import '../components/custom_dropdown_field.dart';
 // import '../components/custom_elevated_button.dart';
 // import '../components/custom_outlined_button.dart';
 // import '../components/custom_text_field.dart';
-// import 'package:carzone/core/repositories/products_repo/api_products.dart'; // لاستدعاء API
 //
-// // 📍 استيراد شاشة الخريطة الحقيقية (جديد)
-// // تأكد من أن المسار صحيح (قد يكون 'map_selection_screen.dart' مباشرة إذا كان في نفس المجلد)
-// import 'map_screen.dart';
+// import 'map_screen.dart'; // استيراد شاشة الخريطة
 //
 // import '../../viewmodel/authvm/auth_cubit.dart';
 //
@@ -46,34 +45,59 @@
 //   List<String> _selectedCondition = [];
 //   List<String> _selectedCylinders = [];
 //
-//   // 📍 الموقع المختار (جديد)
+//   // 📍 الموقع المختار
 //   double? _selectedLatitude;
 //   double? _selectedLongitude;
 //
-//   final List<String> _cities = ['المنصورة', 'القاهرة', 'الإسكندرية', 'الشرقية'];
+//   // 🚀 القوائم الثابتة غير المحافظات
 //   final List<String> _currencies = ['دولار', 'جنيه مصري', 'ريال سعودي'];
 //   final List<String> _fuelOptions = ['بترول', 'غاز', 'ديزل', 'هايبرد'];
 //   final List<String> _conditionOptions = ['جديدة', 'مستعملة', 'مصدومة'];
 //   final List<String> _cylinderOptions = ['4', '6', '8', '+8'];
 //
-//   // * تحسين: استخدام Map لتنظيم المديريات بدلاً من if-else *
-//   final Map<String, List<String>> _cityDistrictsMap = {
-//     'المنصورة': ['حي شرق', 'حي غرب', 'مركز المنصورة'],
-//     'القاهرة': ['المعادي', 'مدينة نصر', 'التجمع الخامس'],
-//     // يمكنك إضافة المزيد من المحافظات هنا
-//   };
 //
+//   @override
+//   void initState() {
+//     super.initState();
+//     // 🚀 استدعاء جلب المحافظات عند تهيئة الشاشة
+//     context.read<AddCarCubit>().loadProvinces();
+//   }
 //
-//   // دالة للحصول على المديريات بناءً على المحافظة المختارة
-//   List<String> _getDistrictsForCity(String? city) {
-//     if (city == null) return [];
-//     // استخدام الخريطة لجلب القائمة، وإرجاع قائمة فارغة إذا لم يتم العثور على المدينة
-//     return _cityDistrictsMap[city] ?? [];
+//   @override
+//   void dispose() {
+//     _titleController.dispose();
+//     _brandController.dispose();
+//     _modelController.dispose();
+//     _detailsController.dispose();
+//     _priceController.dispose();
+//     super.dispose();
+//   }
+//
+//   // 🚀 دالة مساعدة لإيجاد ProvinceModel بالاسم
+//   ProvinceModel? _findProvinceByName(String name, List<ProvinceModel> allProvinces) {
+//     return allProvinces.firstWhereOrNull((p) => p.name == name);
+//   }
+//
+//   // 🚀 دالة للحصول على المديريات بناءً على المحافظة المختارة وقائمة البيانات الكاملة
+//   List<String> _getDistrictsForCity(String? cityName, List<ProvinceModel> allProvinces) {
+//     if (cityName == null || allProvinces.isEmpty) return [];
+//
+//     // 1. إيجاد ID المحافظة (التي parentId لها يساوي 0)
+//     final selectedCity = allProvinces.firstWhereOrNull(
+//           (p) => p.name == cityName && p.parentId == 0,
+//     );
+//
+//     if (selectedCity == null) return [];
+//
+//     // 2. فلترة القائمة للحصول على المديريات التابعة لها
+//     return allProvinces
+//         .where((p) => p.parentId == selectedCity.id)
+//         .map((p) => p.name)
+//         .toList();
 //   }
 //
 //   // ** التعديلات هنا: ربط حالة تسجيل الدخول بـ AuthCubit **
 //   bool _isUserLoggedIn() {
-//     // التحقق مما إذا كانت حالة المصادقة هي Authenticated
 //     final authState = context.read<AuthCubit>().state;
 //     return authState is Authenticated;
 //   }
@@ -108,8 +132,7 @@
 //               onPressed: () {
 //                 Navigator.of(context).pop();
 //
-//                 Navigator.of(context).pushReplacementNamed('/login');
-//                 print('الانتقال إلى شاشة تسجيل الدخول');
+//                 Navigator.of(context).pushReplacementNamed('/login');// استخدام RouteManager
 //               },
 //               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
 //               child: Text(
@@ -123,47 +146,42 @@
 //     );
 //   }
 //
-//   // دالة لفتح شاشة اختيار الموقع على الخريطة (جديد)
-//   // void _showMapScreen() async {
-//   //   // 📍 الانتقال إلى شاشة الخريطة الحقيقية
-//   //   final result = await Navigator.of(context).push(
-//   //     MaterialPageRoute(
-//   //       builder: (context) =>  MapSelectionScreen(), // استدعاء الشاشة الحقيقية
-//   //     ),
-//   //   );
-//   //
-//   //   // 📍 إذا تم إرجاع الإحداثيات من نوع LatLng
-//   //   if (result != null && result is LatLng) {
-//   //     setState(() {
-//   //       _selectedLatitude = result.latitude;   // تحديث خط العرض
-//   //       _selectedLongitude = result.longitude; // تحديث خط الطول
-//   //
-//   //       // عرض تأكيد للمستخدم
-//   //       ScaffoldMessenger.of(context).showSnackBar(
-//   //         SnackBar(
-//   //           content: Text(
-//   //             'تم تحديد الموقع بنجاح.\n'
-//   //                 'خط العرض: ${_selectedLatitude!.toStringAsFixed(4)}, '
-//   //                 'خط الطول: ${_selectedLongitude!.toStringAsFixed(4)}',
-//   //             textDirection: TextDirection.rtl,
-//   //           ),
-//   //           duration: const Duration(seconds: 3),
-//   //         ),
-//   //       );
-//   //     });
-//   //   }
-//   // }
+//   // دالة لفتح شاشة اختيار الموقع على الخريطة
+//   void _showMapScreen() async {
+//     // 📍 الانتقال إلى شاشة الخريطة الحقيقية
+//     final result = await Navigator.of(context).push(
+//       MaterialPageRoute(
+//         builder: (context) => const MapSelectionScreen(),
+//       ),
+//     );
+//
+//     // 📍 إذا تم إرجاع الإحداثيات من نوع LatLng
+//     if (result != null && result is LatLng) {
+//       setState(() {
+//         _selectedLatitude = result.latitude;
+//         _selectedLongitude = result.longitude;
+//       });
+//
+//       ScaffoldMessenger.of(context).showSnackBar(
+//         SnackBar(
+//           content: Text(
+//             'تم تحديد الموقع بنجاح.',
+//             textDirection: TextDirection.rtl,
+//           ),
+//           duration: const Duration(seconds: 2),
+//         ),
+//       );
+//     }
+//   }
 //
 //
-//   // دالة النشر الفعلية باستخدام Cubit
-//   void _publishAd() {
-//     // 1. التحقق من تسجيل الدخول كأول خطوة
+//   // 🚀 دالة النشر الفعلية باستخدام Cubit (تتطلب قائمة المحافظات)
+//   void _publishAd(List<ProvinceModel> allProvinces) {
 //     if (!_isUserLoggedIn()) {
 //       _showAuthRequiredDialog();
 //       return;
 //     }
 //
-//     // 2. التحقق من صحة الحقول الأساسية
 //     if (_titleController.text.isEmpty || _brandController.text.isEmpty || _priceController.text.isEmpty) {
 //       ScaffoldMessenger.of(context).showSnackBar(
 //         const SnackBar(content: Text('الرجاء تعبئة الحقول الأساسية المطلوبة.')),
@@ -171,14 +189,15 @@
 //       return;
 //     }
 //
-//     // يمكن إضافة شرط للتحقق من تحديد الموقع إذا كان إلزامياً
 //     if (_selectedLatitude == null || _selectedLongitude == null) {
 //       ScaffoldMessenger.of(context).showSnackBar(
 //         const SnackBar(content: Text('الرجاء تحديد موقع السيارة على الخريطة.')),
 //       );
-//       // يمكن إيقاف العملية إذا كان الموقع إلزامياً
-//       // return;
 //     }
+//
+//     // 3. الحصول على IDs المحافظة والمديرية
+//     final cityId = _findProvinceByName(_selectedCity ?? '', allProvinces)?.id;
+//     final districtId = _findProvinceByName(_selectedDistrict ?? '', allProvinces)?.id;
 //
 //
 //     // تجميع البيانات لإرسالها إلى API
@@ -189,19 +208,19 @@
 //       'details': _detailsController.text,
 //       'price': double.tryParse(_priceController.text) ?? 0.0,
 //       'currency': _selectedCurrency,
-//       'city': _selectedCity,
-//       'district': _selectedDistrict,
+//       // 🚀 إرسال IDs بدلاً من الأسماء
+//       'city_id': cityId,
+//       'district_id': districtId,
+//
 //       'fuel_type': _selectedFuel.isNotEmpty ? _selectedFuel.first : null,
 //       'condition': _selectedCondition.isNotEmpty ? _selectedCondition.first : null,
 //       'cylinders': _selectedCylinders.isNotEmpty ? int.tryParse(_selectedCylinders.first) : null,
-//       // 📍 تضمين إحداثيات الموقع (جديد)
 //       'latitude': _selectedLatitude,
 //       'longitude': _selectedLongitude,
-//       // ... إضافة حقول الصور والوقت
 //     };
 //
-//     // استدعاء دالة الإضافة في AddCarCubit
-//     context.read<AddCarCubit>().addCar(ApiProducts(), carData);
+//     // ⚠️ استدعاء دالة الإضافة في AddCarCubit (تم إزالة ApiProducts من المُعاملات)
+//     context.read<AddCarCubit>().addCar(carData);
 //   }
 //
 //   // مكونات مساعدة
@@ -220,7 +239,7 @@
 //     );
 //   }
 //
-//   // مكون لعرض حالة تحديد الموقع (جديد)
+//   // مكون لعرض حالة تحديد الموقع
 //   Widget _buildLocationStatus() {
 //     final bool isLocationSelected = _selectedLatitude != null && _selectedLongitude != null;
 //     return Container(
@@ -269,9 +288,7 @@
 //         elevation: 0,
 //         leading: IconButton(
 //           icon: Icon(Icons.arrow_back, size: 24.sp),
-//           onPressed: () {
-//             Navigator.of(context).pop();
-//           },
+//           onPressed: () => Navigator.of(context).pop(),
 //         ),
 //
 //         title: Column(
@@ -295,12 +312,10 @@
 //       // استخدام BlocConsumer للتعامل مع حالات الإضافة
 //       body: BlocConsumer<AddCarCubit, AddCarState>(
 //         listener: (context, state) {
-//           // يتم تشغيل هذا الجزء فقط عند تغيير الحالة (للتنقل/الإشعارات)
 //           if (state is AddCarSuccess) {
 //             ScaffoldMessenger.of(context).showSnackBar(
 //               SnackBar(content: Text(state.successMessage)),
 //             );
-//             // إغلاق الشاشة بعد النجاح
 //             Navigator.of(context).pop();
 //           } else if (state is AddCarError) {
 //             ScaffoldMessenger.of(context).showSnackBar(
@@ -309,8 +324,22 @@
 //           }
 //         },
 //         builder: (context, state) {
-//           // حالة التحميل لتعطيل الزر وعرض المؤشر
+//           // 🚀 حالات التحميل والجاهزية
 //           final bool isLoading = state is AddCarLoading;
+//           final bool isLookupsLoading = state is AddCarLookupsLoading;
+//           final bool isReady = state is AddCarReady || state is AddCarLoading;
+//
+//           final List<ProvinceModel> allProvinces = state.allProvinces;
+//
+//           // تصفية المحافظات الرئيسية للعرض
+//           final List<String> cityNames = isReady
+//               ? allProvinces.where((p) => p.parentId == 0).map((p) => p.name).toList()
+//               : [];
+//
+//           // عرض مؤشر التحميل الرئيسي إذا لم تكن البيانات جاهزة
+//           if (isLookupsLoading || (allProvinces.isEmpty && state is AddCarInitial)) {
+//             return const Center(child: CircularProgressIndicator());
+//           }
 //
 //           return Column(
 //             children: [
@@ -327,7 +356,7 @@
 //                         controller: _titleController,
 //                         hintText: 'أول ما سيراه الزبون هو هذا العنوان',
 //                         icon: null,
-//                         enabled: !isLoading, // تعطيل الحقل أثناء التحميل
+//                         enabled: !isLoading,
 //                       ),
 //
 //                       // 2. الماركة
@@ -354,39 +383,40 @@
 //                         children: [
 //                           Expanded(
 //                             child: CustomDropdownField(
-//                               hintText: 'المحافظة',
-//                               items: _cities,
+//                               hintText: isLookupsLoading ? 'جاري التحميل...' : 'المحافظة',
+//                               items: cityNames, // 🚀 القائمة الديناميكية
 //                               selectedValue: _selectedCity,
-//                               onChanged: isLoading ? null : (value) { // تعطيل القائمة المنسدلة
+//                               onChanged: isReady && !isLoading ? (value) {
 //                                 setState(() {
 //                                   _selectedCity = value;
 //                                   _selectedDistrict = null;
 //                                 });
-//                               },
+//                               } : null,
 //                             ),
 //                           ),
 //                           SizedBox(width: 10.w),
 //                           Expanded(
 //                             child: CustomDropdownField(
 //                               hintText: 'المديرية',
-//                               items: _getDistrictsForCity(_selectedCity),
+//                               // 🚀 جلب المديريات التابعة للمحافظة المختارة
+//                               items: _getDistrictsForCity(_selectedCity, allProvinces),
 //                               selectedValue: _selectedDistrict,
-//                               onChanged: isLoading ? null : (value) => setState(() => _selectedDistrict = value),
+//                               onChanged: isReady && !isLoading ? (value) => setState(() => _selectedDistrict = value) : null,
 //                             ),
 //                           ),
 //                         ],
 //                       ),
 //                       SizedBox(height: 10.h),
 //
-//                       // 📍 زر تحديد الموقع على الخريطة (تم تحديث onPressed)
-//                       // CustomOutlinedButton(
-//                       //   text: 'الموقع على الخريطة',
-//                       //   textColor: AppColors.mainColor,
-//                       //   onPressed: isLoading ? null : _showMapScreen, // استدعاء الدالة الجديدة
-//                       //   padding: EdgeInsets.symmetric(vertical: 14.h),
-//                       // ),
+//                       // 📍 زر تحديد الموقع على الخريطة
+//                       CustomOutlinedButton(
+//                         text: 'الموقع على الخريطة',
+//                         textColor: AppColors.mainColor,
+//                         onPressed: isLoading ? null : _showMapScreen,
+//                         padding: EdgeInsets.symmetric(vertical: 14.h),
+//                       ),
 //
-//                       // 📍 حالة تحديد الموقع (جديد)
+//                       // 📍 حالة تحديد الموقع
 //                       _buildLocationStatus(),
 //
 //                       // 5. التفاصيل
@@ -458,7 +488,7 @@
 //                         disabled: isLoading,
 //                       ),
 //
-//                       // 10. الصور (تم تركها بدون تغيير كبير لأنها عملية UI لا علاقة لها بالـ Bloc)
+//                       // 10. الصور
 //                       _buildSectionTitle('صورة رئيسية'),
 //                       Container(
 //                         width: 100.w,
@@ -531,9 +561,9 @@
 //                 padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 20.h),
 //                 child: CustomElevatedButton(
 //                   text: isLoading ? 'جاري النشر...' : 'نشر',
-//                   onPressed: isLoading ? null : _publishAd, // تعطيل الزر أثناء التحميل
+//                   // 🚀 تعطيل الزر إذا لم تكن البيانات جاهزة أو جاري التحميل
+//                   onPressed: isReady && !isLoading ? () => _publishAd(allProvinces) : null,
 //                   padding: EdgeInsets.symmetric(vertical: 16.h),
-//                   // عرض مؤشر التحميل داخل الزر
 //                   child: isLoading
 //                       ? const Center(child: CircularProgressIndicator(color: Colors.white))
 //                       : Text('نشر', style: TextStyle(fontSize: 18.sp)),
@@ -547,8 +577,15 @@
 //   }
 // }
 //
-// lib/screens/add_car_screen.dart
-
+// // ⚠️ دالة مساعدة مطلوبة: ضع هذه الدالة في ملف Extensions أو استخدم حزمة collection
+// extension IterableX<T> on Iterable<T> {
+//   T? firstWhereOrNull(bool Function(T element) test) {
+//     for (var element in this) {
+//       if (test(element)) return element;
+//     }
+//     return null;
+//   }
+// }
 import 'package:carzone/core/theme/app_colors.dart';
 import 'package:carzone/helpers/route_manger.dart';
 import 'package:flutter/material.dart';
@@ -559,7 +596,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../viewmodel/addcarvm/addcar_cubit.dart';
 import '../../viewmodel/addcarvm/addcar_state.dart';
 import '../../viewmodel/authvm/auth_state.dart';
-import '../../model/provinces.dart'; // 🚀 يجب التأكد من هذا المسار
+import '../../model/provinces.dart';
+import '../../model/brands.dart'; // 🚀 تم الاستيراد
 import '../components/choice_chip_group.dart';
 import '../components/custom_dropdown_field.dart';
 import '../components/custom_elevated_button.dart';
@@ -582,6 +620,7 @@ class AddCarScreen extends StatefulWidget {
 class _AddCarScreenState extends State<AddCarScreen> {
   // للتحكم في حقول النصوص
   final TextEditingController _titleController = TextEditingController();
+  // ⚠️ تم تحويل هذا إلى حقل نصي لتخزين اسم الماركة، ولكن سيتم إرسال ID
   final TextEditingController _brandController = TextEditingController();
   final TextEditingController _modelController = TextEditingController();
   final TextEditingController _detailsController = TextEditingController();
@@ -599,18 +638,18 @@ class _AddCarScreenState extends State<AddCarScreen> {
   double? _selectedLatitude;
   double? _selectedLongitude;
 
-  // 🚀 القوائم الثابتة غير المحافظات
+  // 🚀 متغير جديد لحمل ID الماركة
+  int? _selectedBrandId;
+
+  // 🚀 القوائم الثابتة (فقط العملات ستبقى محلية الآن)
   final List<String> _currencies = ['دولار', 'جنيه مصري', 'ريال سعودي'];
-  final List<String> _fuelOptions = ['بترول', 'غاز', 'ديزل', 'هايبرد'];
-  final List<String> _conditionOptions = ['جديدة', 'مستعملة', 'مصدومة'];
-  final List<String> _cylinderOptions = ['4', '6', '8', '+8'];
 
 
   @override
   void initState() {
     super.initState();
-    // 🚀 استدعاء جلب المحافظات عند تهيئة الشاشة
-    context.read<AddCarCubit>().loadProvinces();
+    // 🚀 استدعاء دالة جلب جميع البيانات الأساسية
+    context.read<AddCarCubit>().loadLookups();
   }
 
   @override
@@ -626,6 +665,11 @@ class _AddCarScreenState extends State<AddCarScreen> {
   // 🚀 دالة مساعدة لإيجاد ProvinceModel بالاسم
   ProvinceModel? _findProvinceByName(String name, List<ProvinceModel> allProvinces) {
     return allProvinces.firstWhereOrNull((p) => p.name == name);
+  }
+
+  // 🚀 دالة مساعدة لإيجاد BrandModel بالاسم
+  BrandModel? _findBrandByName(String name, List<BrandModel> allBrands) {
+    return allBrands.firstWhereOrNull((b) => b.name == name);
   }
 
   // 🚀 دالة للحصول على المديريات بناءً على المحافظة المختارة وقائمة البيانات الكاملة
@@ -725,16 +769,23 @@ class _AddCarScreenState extends State<AddCarScreen> {
   }
 
 
-  // 🚀 دالة النشر الفعلية باستخدام Cubit (تتطلب قائمة المحافظات)
-  void _publishAd(List<ProvinceModel> allProvinces) {
+  // 🚀 دالة النشر الفعلية باستخدام Cubit (تتطلب قائمة المحافظات والماركات)
+  void _publishAd(List<ProvinceModel> allProvinces, List<BrandModel> allBrands) {
     if (!_isUserLoggedIn()) {
       _showAuthRequiredDialog();
       return;
     }
 
-    if (_titleController.text.isEmpty || _brandController.text.isEmpty || _priceController.text.isEmpty) {
+    // 1. التحقق من الحقول الأساسية
+    if (_titleController.text.isEmpty ||
+        _selectedBrandId == null ||
+        _priceController.text.isEmpty ||
+        _selectedFuel.isEmpty ||
+        _selectedCondition.isEmpty ||
+        _selectedCylinders.isEmpty)
+    {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('الرجاء تعبئة الحقول الأساسية المطلوبة.')),
+        const SnackBar(content: Text('الرجاء تعبئة جميع الحقول الأساسية المطلوبة.')),
       );
       return;
     }
@@ -742,34 +793,45 @@ class _AddCarScreenState extends State<AddCarScreen> {
     if (_selectedLatitude == null || _selectedLongitude == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('الرجاء تحديد موقع السيارة على الخريطة.')),
+        // duration: const Duration(seconds: 2),
       );
+      return;
     }
 
-    // 3. الحصول على IDs المحافظة والمديرية
-    final cityId = _findProvinceByName(_selectedCity ?? '', allProvinces)?.id;
-    final districtId = _findProvinceByName(_selectedDistrict ?? '', allProvinces)?.id;
+    // 2. الحصول على IDs المحافظة والمديرية
+    final cityModel = _findProvinceByName(_selectedCity ?? '', allProvinces);
+    final districtModel = _findProvinceByName(_selectedDistrict ?? '', allProvinces);
+
+    // ⚠️ إرسال ID الموقع النهائي: المديرية (إذا اختيرت) أو المحافظة
+    final provinceToSendId = districtModel?.id ?? cityModel?.id;
 
 
-    // تجميع البيانات لإرسالها إلى API
+    // 3. تجميع البيانات لإرسالها إلى API (مطابقة لـ ProductModel و cURL)
     final carData = {
+      // البيانات الأساسية (مطابقة لأسماء الحقول في ProductModel والـ API)
       'title': _titleController.text,
-      'brand': _brandController.text,
-      'model': _modelController.text,
-      'details': _detailsController.text,
-      'price': double.tryParse(_priceController.text) ?? 0.0,
-      'currency': _selectedCurrency,
-      // 🚀 إرسال IDs بدلاً من الأسماء
-      'city_id': cityId,
-      'district_id': districtId,
+      'description': _detailsController.text,
+      'model_car': _modelController.text, // ⚠️ مطابقة اسم الحقل
+      'price': _priceController.text, // ⚠️ إرسالها كنص لتطابق API
 
+      // بيانات الـ Lookups والـ IDs
+      'brand_id': _selectedBrandId, // 🚀 استخدام الـ ID
+      'car_status': _selectedCondition.isNotEmpty ? _selectedCondition.first : null,
+      'engine_number': _selectedCylinders.isNotEmpty ? _selectedCylinders.first : null,
       'fuel_type': _selectedFuel.isNotEmpty ? _selectedFuel.first : null,
-      'condition': _selectedCondition.isNotEmpty ? _selectedCondition.first : null,
-      'cylinders': _selectedCylinders.isNotEmpty ? int.tryParse(_selectedCylinders.first) : null,
-      'latitude': _selectedLatitude,
-      'longitude': _selectedLongitude,
+      'province_id': provinceToSendId, // 🚀 إرسال ID الموقع النهائي
+
+      // الموقع (الإحداثيات)
+      'latitude': _selectedLatitude.toString(), // ⚠️ إرسالها كنص
+      'longitude': _selectedLongitude.toString(), // ⚠️ إرسالها كنص
+
+      // العملة (إذا كان API يستقبلها)
+      'currency': _selectedCurrency,
+
+      // ⚠️ ملاحظة: يجب إضافة حقول الصور هنا بعد معالجة رفع الملفات (File Upload)
     };
 
-    // ⚠️ استدعاء دالة الإضافة في AddCarCubit (تم إزالة ApiProducts من المُعاملات)
+    // ⚠️ استدعاء دالة الإضافة في AddCarCubit
     context.read<AddCarCubit>().addCar(carData);
   }
 
@@ -880,6 +942,13 @@ class _AddCarScreenState extends State<AddCarScreen> {
           final bool isReady = state is AddCarReady || state is AddCarLoading;
 
           final List<ProvinceModel> allProvinces = state.allProvinces;
+          final List<BrandModel> allBrands = state.allBrands; // 🚀 جلب الماركات
+
+          // 🚀 قوائم الاختيار الديناميكية
+          final List<String> brandNames = allBrands.map((b) => b.name).toList();
+          final List<String> fuelOptions = state.fuelTypes;
+          final List<String> conditionOptions = state.carStatuses;
+          final List<String> cylinderOptions = state.engineNumbers;
 
           // تصفية المحافظات الرئيسية للعرض
           final List<String> cityNames = isReady
@@ -887,7 +956,7 @@ class _AddCarScreenState extends State<AddCarScreen> {
               : [];
 
           // عرض مؤشر التحميل الرئيسي إذا لم تكن البيانات جاهزة
-          if (isLookupsLoading || (allProvinces.isEmpty && state is AddCarInitial)) {
+          if (isLookupsLoading || (allProvinces.isEmpty && allBrands.isEmpty && state is AddCarInitial)) {
             return const Center(child: CircularProgressIndicator());
           }
 
@@ -909,20 +978,27 @@ class _AddCarScreenState extends State<AddCarScreen> {
                         enabled: !isLoading,
                       ),
 
-                      // 2. الماركة
+                      // 2. الماركة (تم تحويله إلى قائمة منسدلة)
                       _buildSectionTitle('الماركة'),
-                      CustomTextField(
-                        controller: _brandController,
-                        hintText: 'تأكد من كتابة الاسم صحيح لكي يسهل العثور عليها في البحث',
-                        icon: null,
-                        enabled: !isLoading,
+                      CustomDropdownField(
+                        hintText: isLookupsLoading ? 'جاري تحميل الماركات...' : 'ماركة السيارة',
+                        items: brandNames, // 🚀 استخدام الماركات المجلوبة
+                        // ⚠️ نستخدم نص المتحكم للعرض إذا كان موجودًا
+                        selectedValue: _brandController.text.isNotEmpty ? _brandController.text : null,
+                        onChanged: isReady && !isLoading ? (value) {
+                          setState(() {
+                            _brandController.text = value ?? '';
+                            // 🚀 حفظ الـ ID
+                            _selectedBrandId = _findBrandByName(value ?? '', allBrands)?.id;
+                          });
+                        } : null,
                       ),
 
                       // 3. الموديل
                       _buildSectionTitle('الموديل'),
                       CustomTextField(
                         controller: _modelController,
-                        hintText: 'تأكد من كتابة الاسم صحيح لكي يسهل العثور عليها في البحث',
+                        hintText: 'مثال: 2024 XLE',
                         icon: null,
                         enabled: !isLoading,
                       ),
@@ -1009,7 +1085,7 @@ class _AddCarScreenState extends State<AddCarScreen> {
                       _buildSectionTitle('نوع الوقود'),
                       ChoiceChipGroup(
                         title: '',
-                        options: _fuelOptions,
+                        options: fuelOptions, // 🚀 استخدام البيانات المجلوبة من الكيوبت
                         selectionType: SelectionType.single,
                         initialSelection: _selectedFuel,
                         onSelectionChanged: isLoading ? (selection) {} : (selection) => setState(() => _selectedFuel = selection),
@@ -1020,7 +1096,7 @@ class _AddCarScreenState extends State<AddCarScreen> {
                       _buildSectionTitle('الحالة'),
                       ChoiceChipGroup(
                         title: '',
-                        options: _conditionOptions,
+                        options: conditionOptions, // 🚀 استخدام البيانات المجلوبة من الكيوبت
                         selectionType: SelectionType.single,
                         initialSelection: _selectedCondition,
                         onSelectionChanged: isLoading ? (selection) {} : (selection) => setState(() => _selectedCondition = selection),
@@ -1031,7 +1107,7 @@ class _AddCarScreenState extends State<AddCarScreen> {
                       _buildSectionTitle('عدد السلندرات'),
                       ChoiceChipGroup(
                         title: '',
-                        options: _cylinderOptions,
+                        options: cylinderOptions, // 🚀 استخدام البيانات المجلوبة من الكيوبت
                         selectionType: SelectionType.single,
                         initialSelection: _selectedCylinders,
                         onSelectionChanged: isLoading ? (selection) {} : (selection) => setState(() => _selectedCylinders = selection),
@@ -1112,7 +1188,7 @@ class _AddCarScreenState extends State<AddCarScreen> {
                 child: CustomElevatedButton(
                   text: isLoading ? 'جاري النشر...' : 'نشر',
                   // 🚀 تعطيل الزر إذا لم تكن البيانات جاهزة أو جاري التحميل
-                  onPressed: isReady && !isLoading ? () => _publishAd(allProvinces) : null,
+                  onPressed: isReady && !isLoading ? () => _publishAd(allProvinces, allBrands) : null,
                   padding: EdgeInsets.symmetric(vertical: 16.h),
                   child: isLoading
                       ? const Center(child: CircularProgressIndicator(color: Colors.white))
@@ -1134,5 +1210,4 @@ extension IterableX<T> on Iterable<T> {
       if (test(element)) return element;
     }
     return null;
-  }
-}
+  }}

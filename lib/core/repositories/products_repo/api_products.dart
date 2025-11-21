@@ -1,3 +1,5 @@
+// lib/core/repositories/products_repo/api_products.dart
+
 import 'package:carzone/core/constants/api_route.dart';
 import 'package:carzone/core/repositories/products_repo/products_repo.dart';
 import 'package:carzone/helpers/api_response_manager.dart';
@@ -7,7 +9,6 @@ import 'package:dio/dio.dart';
 import '../../../helpers/network_exception_manager.dart';
 import '../../enums/status_enum.dart';
 import '../../model/product.dart';
-// استيراد موديلات الماركات والمحافظات للـ Lookup
 import '../../model/brands.dart';
 import '../../model/provinces.dart';
 
@@ -16,7 +17,7 @@ class ApiProducts extends ProductsRepo {
   HttpManager _httpManager = HttpManager.getInstance;
 
   // -------------------------------------------------------------
-  // 1. دالة خاصة لجلب الماركات وتحويلها إلى Map للبحث
+  // 1. دالة خاصة لجلب الماركات وتحويلها إلى Map
   // -------------------------------------------------------------
   Future<Map<int, BrandModel>> _loadBrands() async {
     try {
@@ -27,7 +28,6 @@ class ApiProducts extends ProductsRepo {
           final List<BrandModel> brandsList = allBrands.map((b) =>
               BrandModel.fromJson(b as Map<String, dynamic>)).toList();
 
-          // إنشاء خريطة البحث (Lookup Map)
           return {for (var brand in brandsList) brand.id: brand};
         }
       }
@@ -38,7 +38,38 @@ class ApiProducts extends ProductsRepo {
   }
 
   // -------------------------------------------------------------
-  // 2. دالة خاصة لجلب المحافظات وتحويلها إلى Map (للاستخدام الداخلي في Lookups)
+  // 2. تنفيذ دالة جلب الماركات (للاستخدام الخارجي)
+  // -------------------------------------------------------------
+  @override
+  Future<ApiResponseManager<List<BrandModel>>> fetchBrands() async {
+    try {
+      final response = await _httpManager.getRequest(url: ApiRoute.BRANDS_URL);
+
+      if (response.statusCode == 200 && response.data is List<dynamic>) {
+        final List<dynamic> allBrands = response.data as List<dynamic>;
+        final List<BrandModel> brandsList = allBrands.map((b) =>
+            BrandModel.fromJson(b as Map<String, dynamic>)).toList();
+
+        return ApiResponseManager.success(
+            data: brandsList,
+            status: ResponseStatus.success
+        );
+      }
+      return ApiResponseManager.failure(errorMessage: 'Invalid API response format or empty data for brands.');
+
+    } on DioException catch (e) {
+      return ApiResponseManager.failure(
+          errorMessage: NetWorkExceptionManager.validateException(e));
+    } catch (e) {
+      return ApiResponseManager.failure(
+          errorMessage: e.toString(),
+          status: ResponseStatus.failure
+      );
+    }
+  }
+
+  // -------------------------------------------------------------
+  // 3. دالة خاصة لجلب المحافظات وتحويلها إلى Map
   // -------------------------------------------------------------
   Future<Map<int, ProvinceModel>> _loadProvincesAsMap() async {
     try {
@@ -49,7 +80,6 @@ class ApiProducts extends ProductsRepo {
         final List<ProvinceModel> provincesList = allProvinces.map((p) =>
             ProvinceModel.fromJson(p as Map<String, dynamic>)).toList();
 
-        // إنشاء خريطة البحث (Lookup Map) وإرجاعها
         return {for (var province in provincesList) province.id: province};
       }
     } catch (e) {
@@ -59,7 +89,7 @@ class ApiProducts extends ProductsRepo {
   }
 
   // -------------------------------------------------------------
-  // 3. دالة جلب المحافظات (للاستخدام الخارجي في ProductsCubit) - ترجع List
+  // 4. دالة جلب المحافظات (للاستخدام الخارجي)
   // -------------------------------------------------------------
   @override
   Future<ApiResponseManager<List<ProvinceModel>>> fetchProvinces() async {
@@ -90,7 +120,11 @@ class ApiProducts extends ProductsRepo {
   }
 
   // -------------------------------------------------------------
-  // 4. دالة جلب منتجات المستخدم المُثرية
+  // ❌ حذف تنفيذ دالة fetchProductLookups()
+  // -------------------------------------------------------------
+
+  // -------------------------------------------------------------
+  // 5. دالة جلب منتجات المستخدم المُثرية
   // -------------------------------------------------------------
   @override
   Future<ApiResponseManager<List<ProductModel>>> fetchUserAddedProducts() async {
@@ -98,7 +132,7 @@ class ApiProducts extends ProductsRepo {
       // 1. جلب البيانات المرجعية (Lookups) بالتوازي
       final results = await Future.wait([
         _loadBrands(),
-        _loadProvincesAsMap(), // 🚀 استدعاء دالة الـ Map
+        _loadProvincesAsMap(),
       ]);
 
       final Map<int, BrandModel> brandsLookup = results[0] as Map<int, BrandModel>;
@@ -163,7 +197,7 @@ class ApiProducts extends ProductsRepo {
   }
 
   // -------------------------------------------------------------
-  // 5. دالة جلب جميع المنتجات المُثرية (للكيوبت)
+  // 7. دالة جلب جميع المنتجات المُثرية (للكيوبت)
   // -------------------------------------------------------------
   @override
   Future<ApiResponseManager> loadProducts(
@@ -176,7 +210,7 @@ class ApiProducts extends ProductsRepo {
       // 1. جلب البيانات المرجعية وإنشاء خرائط البحث (Lookups)
       final results = await Future.wait([
         _loadBrands(),
-        _loadProvincesAsMap(), // 🚀 استدعاء دالة الـ Map
+        _loadProvincesAsMap(),
       ]);
 
       final Map<int, BrandModel> brandsLookup = results[0] as Map<int, BrandModel>;
@@ -195,7 +229,6 @@ class ApiProducts extends ProductsRepo {
         final BrandModel? brand = product.brand ?? brandsLookup[product.brandId];
         final ProvinceModel? province = product.province ?? provincesLookup[product.provinceId];
 
-        // نستخدم ProductModel جديداً (CopyWith) لإضافة الكائنات المُثرية
         return ProductModel(
           id: product.id,
           title: product.title,
@@ -211,7 +244,6 @@ class ApiProducts extends ProductsRepo {
           updatedAt: product.updatedAt,
           mainImageUrl: product.mainImageUrl,
           subImageUrl: product.subImageUrl,
-          // القيم الجديدة المُثرية
           brand: brand,
           province: province,
         );
@@ -221,12 +253,10 @@ class ApiProducts extends ProductsRepo {
       return ApiResponseManager<List<ProductModel>>.success(data: enrichedProducts, status: ResponseStatus.success);
 
     } on DioException catch (e) {
-      // 6. معالجة أخطاء Dio
       return ApiResponseManager.failure(
           errorMessage: NetWorkExceptionManager.validateException(e));
 
     } catch (e) {
-      // 7. معالجة الأخطاء العامة
       return ApiResponseManager.failure(
           errorMessage: e.toString(),
           status: ResponseStatus.failure
@@ -235,7 +265,7 @@ class ApiProducts extends ProductsRepo {
   }
 
   // -------------------------------------------------------------
-  // 6. دالة نشر منتج
+  // 8. دالة نشر منتج
   // -------------------------------------------------------------
   @override
   Future<ApiResponseManager> postProduct(Map<String, dynamic> carData) async {

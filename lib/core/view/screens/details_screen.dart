@@ -48,7 +48,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
     // افتراضياً: نستخدم Main Image URL إذا كان موجوداً، أو نعود للصور الوهمية
     final displayImages = [
-      if (product.mainImageUrl.isNotEmpty) product.mainImageUrl,
+      if (product.mainImageUrl!.isNotEmpty) product.mainImageUrl,
       // قد تحتاج لجلب صور إضافية إذا كان الـ API يدعم ذلك
       ..._carImages, // الصور الوهمية كـ Fallback
     ].toSet().toList(); // إزالة التكرارات
@@ -65,7 +65,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
               children: [
 
                 Image.network( // ملاحظة: قد تحتاج لاستخدام Image.network إذا كانت الصور URLs حقيقية
-                  mainImage,
+                  mainImage!,
                   width: double.infinity,
                   height: 289.h,
                   fit: BoxFit.cover,
@@ -136,7 +136,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                                     ),
                                     clipBehavior: Clip.antiAlias,
                                     child: Image.asset( // ملاحظة: قد تحتاج لاستخدام Image.network
-                                      displayImages[index],
+                                      displayImages[index]!,
 
                                       fit: BoxFit.cover,
                                       errorBuilder: (context, error, stackTrace) => Container(

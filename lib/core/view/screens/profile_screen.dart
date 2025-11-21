@@ -3,7 +3,7 @@
 // import 'package:flutter/material.dart';
 // import 'package:flutter_screenutil/flutter_screenutil.dart'; // <--- تأكد من هذا الاستيراد
 //
-// import '../../model/car.dart';
+// import '../../model/car_lookups_model.dart';
 // import '../../model/users.dart';
 // import '../../theme/app_assets.dart';
 // import '../components/custom_elevated_button.dart';

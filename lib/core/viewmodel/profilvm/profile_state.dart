@@ -1,6 +1,6 @@
 // lib/core/viewmodel/profilevm/profile_state.dart
 
-import 'package:carzone/core/model/car.dart'; // تأكد من المسار الصحيح
+import 'package:carzone/core/model/car_lookups_model.dart'; // تأكد من المسار الصحيح
 import 'package:carzone/core/model/users.dart';
 
 import '../../model/product.dart'; // تأكد من المسار الصحيح

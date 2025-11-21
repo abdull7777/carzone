@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../model/car.dart';
+import '../../model/car_lookups_model.dart';
 
 import '../../model/product.dart';
 import 'car_card.dart';
@@ -39,7 +39,7 @@ class HorizontalCarList extends StatelessWidget {
               }
             },
             child: CarCard(
-              imageUrl: car.mainImageUrl,
+              imageUrl: car.mainImageUrl!,
               title: car.title,
               price: car.price,
               location: car.province,

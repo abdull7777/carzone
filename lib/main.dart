@@ -62,7 +62,7 @@ class MyApp extends StatelessWidget {
                 // localizationsDelegates: context.localizationDelegates,
                 // supportedLocales: context.supportedLocales,
                 // locale:  context.locale,
-                initialRoute: '/splash',
+                initialRoute: '/login',
                 onGenerateRoute: RouteManager.generatRoutes,
                 // home:AddCarScreen()
               // ProductsListScreen(title: 'سيارات قريبة منك',

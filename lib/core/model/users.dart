@@ -72,11 +72,24 @@ class User {
 
   }
 
-    User copyWith({String? name, String? email, String? phone}) {
+  User copyWith({
+    String? name,
+    String? email,
+    String? phone,
+    int? id,           // 🚀 إضافة ID
+    String? accessToken, // 🚀 إضافة accessToken
+    String? refreshToken, // 🚀 إضافة refreshToken
+    String? image,
+  }) {
     return User(
+      id: id ?? this.id,
       name: name ?? this.name,
       email: email ?? this.email,
       phone: phone ?? this.phone,
+      image: image ?? this.image,
+      accessToken: accessToken ?? this.accessToken,
+      refreshToken: refreshToken ?? this.refreshToken,
+      password: this.password, // لا يجب تعديل كلمة السر بهذه الطريقة
     );
   }
 

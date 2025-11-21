@@ -44,7 +44,7 @@ class CarsGridView extends StatelessWidget {
 
           },
           child: CarCard(
-            imageUrl: car.mainImageUrl,
+            imageUrl: car.mainImageUrl!,
             title: car.title,
             price: car.price,
             location: car.province, // استخدام اسم المحافظة (province.name)

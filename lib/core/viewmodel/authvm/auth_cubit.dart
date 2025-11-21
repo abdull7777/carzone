@@ -113,9 +113,12 @@ class AuthCubit extends Cubit<AuthState> {
 
   // دالة للتحقق من حالة المصادقة عند بدء التشغيل
   void checkAuthStatus() {
-    if (isLogged()) {
+    // 🚀 تحسين: تجنب إصدار الحالة إذا كانت صحيحة بالفعل
+    final bool loggedIn = isLogged();
+
+    if (loggedIn && state is! Authenticated) {
       emit(Authenticated());
-    } else {
+    } else if (!loggedIn && state is! NotAuthroized) {
       emit(NotAuthroized());
     }
   }

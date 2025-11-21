@@ -2,7 +2,7 @@
 // import 'package:flutter/material.dart';
 // import 'package:flutter_screenutil/flutter_screenutil.dart';
 //
-// import '../../model/car.dart';
+// import '../../model/car_lookups_model.dart';
 // import '../components/cars_grid_view.dart';
 // import '../components/filter_bottom_sheet.dart';
 // import '../components/search_filter_bar.dart';
